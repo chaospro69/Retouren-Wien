@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Lager-Verwaltung</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f0f2f5; max-width: 600px; margin: auto; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { margin-top: 0; color: #333; text-align: center; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 0.8rem; color: #666; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        textarea { height: 80px; resize: vertical; }
+        
+        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; margin-top: 20px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        
+        #lagerListe { margin-top: 20px; }
+        .artikel-item { 
+            background: white; padding: 10px; border-radius: 10px; 
+            margin-bottom: 10px; border-left: 5px solid #007bff; 
+            display: flex; gap: 15px; align-items: center; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .artikel-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2 id="form-titel">☁️ Cloud Lager-Eingang</h2>
+        
+        <label>Artikelbezeichnung</label>
+        <input type="text" id="art_name" placeholder="z.B. Kaffeemaschine">
+        
+        <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label>Preis (€)</label>
+                <input type="number" id="art_preis" placeholder="0.00">
+            </div>
+            <div style="flex: 1;">
+                <label>Menge</label>
+                <input type="number" id="art_menge" value="1">
+            </div>
+        </div>
+
+        <label>Kategorie</label>
+        <select id="art_kat">
+            <option>Elektronik</option>
+            <option>Haushalt</option>
+            <option>Kleidung</option>
+            <option>Sonstiges</option>
+        </select>
+
+        <label>Zustand</label>
+        <select id="art_zustand">
+            <option>NEU</option>
+            <option>A-Ware</option>
+            <option>B-Ware</option>
+            <option>Gebraucht</option>
+        </select>
+
+        <label>Bemerkung / Details</label>
+        <textarea id="art_info" placeholder="Zustandsbeschreibung..."></textarea>
+
+        <label>Foto aufnehmen</label>
+        <input type="file" id="art_foto" accept="image/*" capture="environment">
+        
+        <button id="btn-save" onclick="speichern()">IN DIE CLOUD SPEICHERN</button>
+    </div>
+
+    <h3>Aktueller Cloud-Bestand</h3>
+    <div id="lagerListe">Lade Daten aus der Cloud...</div>
+
+    <!-- HIER SIND DIE KORREKTEN LINKS ZU GOOGLE FIREBASE -->
+   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+    <!-- DEINE EIGENE LOGIK-DATEI -->
+    <script src="app.js"></script>
+
+</body>
+</html>

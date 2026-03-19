@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Retouren-Shop</title>
+    <style>
+        body { font-family: sans-serif; background: #f8f9fa; padding: 20px; margin: 0; }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; }
+        
+        .shop-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); 
+            gap: 15px; max-width: 1000px; margin: auto; 
+        }
+
+        .produkt-karte { 
+            background: white; border-radius: 10px; overflow: hidden; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+        }
+
+        .p-bild { width: 100%; height: 150px; object-fit: cover; background: #eee; cursor: pointer; }
+
+        .info { padding: 10px; flex-grow: 1; text-align: center; }
+        h3 { margin: 5px 0; font-size: 0.95rem; color: #222; }
+        .preis { color: #28a745; font-weight: bold; font-size: 1.1rem; margin: 5px 0; }
+        .menge { font-size: 0.75rem; color: #888; }
+        
+        .detail-btn { width: 100%; color: white; border: none; padding: 8px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>🛒 Unsere Live-Angebote</h1>
+    <div id="kundenListe" class="shop-grid">Lade aktuelle Cloud-Daten...</div>
+
+    <!-- FIREBASE SCHNITTSTELLEN (DIE WICHTIGEN LINKS) -->
+   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // DEIN PERSÖNLICHER CLOUD-AUSWEIS
+        const firebaseConfig = {
+            apiKey: "AIzaSyDo8vuxTCairpbb-5hb5gfapnyfGtxw2fI",
+            authDomain: "retouren-test.firebaseapp.com",
+            projectId: "retouren-test",
+            storageBucket: "retouren-test.firebasestorage.app",
+            messagingSenderId: "892831768222",
+            appId: "1:892831768222:web:12b48d305c7889c13e258f"
+        };
+
+        // Firebase starten
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function getFarbe(zustand) {
+            switch(zustand) {
+                case 'NEU': return '#28a745';
+                case 'A-Ware': return '#007bff';
+                case 'B-Ware': return '#ffc107';
+                case 'Gebraucht': return '#6c757d';
+                default: return '#333';
+            }
+        }
+
+        // Live-Anzeige der Cloud-Daten
+        function shopAnzeigen() {
+            const liste = document.getElementById('kundenListe');
+            
+            db.collection("lager").orderBy("erstelltAm", "desc").onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    liste.innerHTML = "<p style='grid-column:1/-1; text-align:center;'>Aktuell keine Angebote im Lager.</p>";
+                    return;
+                }
+                
+                liste.innerHTML = "";
+                snapshot.forEach((doc) => {
+                    const a = doc.data();
+                    liste.innerHTML += `
+                        <div class="produkt-karte">
+                            <img src="${a.bild}" class="p-bild">
+                            <div class="info">
+                                <span style="font-size:0.7rem; font-weight:bold; color:${getFarbe(a.zustand)}">${a.zustand}</span>
+                                <h3>${a.name}</h3>
+                                <p class="preis">${a.preis} €</p>
+                                <span class="menge">Bestand: ${a.menge || 1} Stk.</span>
+                                <button class="detail-btn" style="background:${getFarbe(a.zustand)}; margin-top:10px;">DETAILS</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        window.onload = shopAnzeigen;
+    </script>
+</body>
+</html>
